@@ -1,0 +1,30 @@
+import "express-async-errors";
+import cors from "cors";
+import express from "express";
+import rateLimit from "express-rate-limit";
+import helmet from "helmet";
+import path from "path";
+import { cfg } from "./config";
+import { auth, errorHandler, sanitize } from "./middleware";
+import attendance from "./routes/attendance";
+import ai from "./routes/ai";
+import authRoutes from "./routes/auth";
+import employees from "./routes/employees";
+import { analytics, dashboard } from "./routes/insights";
+import leaves from "./routes/leaves";
+import * as m from "./routes/modules";
+export const app = express();
+app.set("trust proxy", 1);
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }), cors({ origin: cfg.origins.includes("*") ? true : cfg.origins }), express.json({ limit: "1mb" }), sanitize);
+app.use("/api", rateLimit({ windowMs: 15 * 60e3, limit: 600 }));
+app.use("/api/auth/login", rateLimit({ windowMs: 15 * 60e3, limit: 15, message: { message: "Too many attempts. Try again later." } }));
+app.use("/uploads/docs", (_q, r) => r.status(404).end()); // documents only via authorized endpoint
+app.use("/uploads", express.static(path.resolve("uploads")));
+app.get("/api/health", (_q, r) => r.json({ ok: true }));
+app.use("/api/auth", authRoutes);
+const A = express.Router(); A.use(auth);
+const mount: [string, any][] = [["/employees", employees], ["/attendance", attendance], ["/leaves", leaves], ["/performance", m.performance], ["/goals", m.goals], ["/announcements", m.announcements], ["/messages", m.messages], ["/notifications", m.notifications],
+  ["/documents", m.documents], ["/departments", m.departments], ["/onboarding", m.onboarding], ["/offboarding", m.offboarding], ["/recognition", m.recognition], ["/feedback", m.feedback], ["/audit-logs", m.auditLogs], ["/search", m.search], ["/dashboard", dashboard], ["/analytics", analytics], ["/ai", ai]];
+mount.forEach(([p, r]) => A.use(p, r)); app.use("/api", A);
+app.use((_q, r) => r.status(404).json({ message: "Not found" }));
+app.use(errorHandler);

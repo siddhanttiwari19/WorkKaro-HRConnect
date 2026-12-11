@@ -1,0 +1,3 @@
+{ "expo": { "name": "HR Connect", "slug": "hrconnect", "version": "1.0.0", "orientation": "default", "userInterfaceStyle": "automatic",
+  "android": { "package": "com.hrconnect.app", "permissions": ["CAMERA", "POST_NOTIFICATIONS"] },
+  "plugins": [["expo-camera", { "cameraPermission": "HR Connect uses the camera to verify your face for attendance." }], "expo-secure-store", "expo-router"] } }
