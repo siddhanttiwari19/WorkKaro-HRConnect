@@ -1,0 +1,44 @@
+envVarGroups:
+  - name: face-shared
+    envVars:
+      - key: FACE_SERVICE_KEY
+        generateValue: true
+services:
+  - type: web
+    name: workkaro-site
+    runtime: static
+    staticPublishPath: ./website
+    buildCommand: echo ok
+  - type: web
+    name: workkaro-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - fromGroup: face-shared
+      - key: NODE_VERSION
+        value: 20
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
+      - key: FACE_URL
+        value: http://workkaro-face:8001
+      - key: FACE_ENC_KEY
+        sync: false
+      - key: FACE_THRESHOLD
+        value: "0.45"
+  - type: pserv
+    name: workkaro-face
+    runtime: docker
+    rootDir: face-service
+    dockerfilePath: ./Dockerfile
+    plan: standard
+    envVars:
+      - fromGroup: face-shared
+      - key: PORT
+        value: "8001"

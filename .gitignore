@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+.expo/
+web-build/
+
+# Uploaded files (photos, documents)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Android / EAS build files
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local database files
+*.sqlite
+/data/
